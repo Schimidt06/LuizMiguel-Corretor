@@ -74,10 +74,20 @@
   const hamburger = $('#hamburger');
   const nav = $('#nav');
 
+  const closeMenu = () => {
+    hamburger.classList.remove('active');
+    nav.classList.remove('open');
+    document.body.style.overflow = '';
+  };
+
   hamburger?.addEventListener('click', () => {
     hamburger.classList.toggle('active');
     nav.classList.toggle('open');
     document.body.style.overflow = nav.classList.contains('open') ? 'hidden' : '';
+  });
+
+  $$('.nav-link').forEach(link => {
+    link.addEventListener('click', closeMenu);
   });
   $$('.nav-link').forEach(l => l.addEventListener('click', () => {
     hamburger.classList.remove('active');
@@ -85,7 +95,7 @@
     document.body.style.overflow = '';
   }));
   document.addEventListener('click', (e) => {
-    if (nav.classList.contains('open') && !nav.contains(e.target) && e.target !== hamburger) {
+    if (nav.classList.contains('open') && !nav.contains(e.target) && !hamburger.contains(e.target)) {
       hamburger.classList.remove('active');
       nav.classList.remove('open');
       document.body.style.overflow = '';

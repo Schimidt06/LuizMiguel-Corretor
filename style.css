@@ -178,10 +178,15 @@ a { text-decoration: none; color: inherit; }
   position: relative; height: 100vh; min-height: 720px;
   display: flex; align-items: center; overflow: hidden;
 }
-.hero-bg {
+.hero-video-wrap {
   position: absolute; inset: -12%;
-  background-size: cover; background-position: center;
+  overflow: hidden;
   will-change: transform; transition: transform .1s linear;
+}
+.hero-video {
+  width: 100%; height: 100%; object-fit: cover;
+  pointer-events: none;
+  opacity: 0.8; /* Leve transparência para misturar com o fundo escuro */
 }
 .hero-overlay {
   position: absolute; inset: 0;
