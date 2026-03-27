@@ -132,46 +132,103 @@
   /* ==================== SMART SEARCH TABS ==================== */
   const tabs = $$('.busca-tab');
   const areaField = $('#buscaAreaField');
+  const areaSelect = $('#buscaArea');
+  const precoSelect = $('#buscaPreco');
+
+  function updateFilterOptions(tipo) {
+    if (!areaSelect || !precoSelect) return;
+
+    if (tipo === 'fazenda') {
+      if (areaField) areaField.querySelector('label').textContent = '📐 Tamanho (Alqueires)';
+      areaSelect.innerHTML = `
+        <option value="">Qualquer tamanho</option>
+        <option value="0-10">Até 10 alqueires</option>
+        <option value="10-50">10 a 50 alqueires</option>
+        <option value="50-200">50 a 200 alqueires</option>
+        <option value="200-999999">Acima de 200 alqueires</option>`;
+      
+      precoSelect.innerHTML = `
+        <option value="">Consultar</option>
+        <option value="0-2000000">Até R$ 2 milhões</option>
+        <option value="2000000-5000000">R$ 2 milhões a R$ 5 milhões</option>
+        <option value="5000000-20000000">R$ 5 milhões a R$ 20 milhões</option>
+        <option value="20000000-999999999">Acima de R$ 20 milhões</option>`;
+
+    } else if (tipo === 'chacara') {
+      if (areaField) areaField.querySelector('label').textContent = '📐 Tamanho (m²)';
+      areaSelect.innerHTML = `
+        <option value="">Qualquer tamanho</option>
+        <option value="0-2000">Até 2.000 m²</option>
+        <option value="2000-10000">2.000 a 10.000 m²</option>
+        <option value="10000-50000">1 a 5 hectares</option>
+        <option value="50000-99999999">Acima de 5 hectares</option>`;
+      
+      precoSelect.innerHTML = `
+        <option value="">Consultar</option>
+        <option value="0-500000">Até R$ 500 mil</option>
+        <option value="500000-1500000">R$ 500 mil a R$ 1,5 milhão</option>
+        <option value="1500000-4000000">R$ 1,5 milhão a R$ 4 milhões</option>
+        <option value="4000000-999999999">Acima de R$ 4 milhões</option>`;
+
+    } else if (tipo === 'casa') {
+      if (areaField) areaField.querySelector('label').textContent = '📐 Tamanho (Construído)';
+      areaSelect.innerHTML = `
+        <option value="">Qualquer tamanho</option>
+        <option value="0-150">Até 150 m²</option>
+        <option value="150-350">150 a 350 m²</option>
+        <option value="350-600">350 a 600 m²</option>
+        <option value="600-99999">Acima de 600 m²</option>`;
+      
+      precoSelect.innerHTML = `
+        <option value="">Consultar</option>
+        <option value="0-800000">Até R$ 800 mil</option>
+        <option value="800000-2000000">R$ 800 mil a R$ 2 milhões</option>
+        <option value="2000000-5000000">R$ 2 milhões a R$ 5 milhões</option>
+        <option value="5000000-999999999">Acima de R$ 5 milhões</option>`;
+    }
+  }
+
+  // Initialize with 'fazenda' or active tab
+  const initialTipo = $('.busca-tab.active')?.dataset.tipo || 'fazenda';
+  updateFilterOptions(initialTipo);
 
   tabs.forEach(tab => {
-    tab.addEventListener('click', () => {
+    tab.addEventListener('click', (e) => {
+      e.preventDefault();
       tabs.forEach(t => t.classList.remove('active'));
       tab.classList.add('active');
-      const tipo = tab.dataset.tipo;
-      // Change area options based on type
-      const select = $('#buscaArea');
-      if (!select) return;
-      if (tipo === 'casa') {
-        if (areaField) areaField.querySelector('label').textContent = '📐 Tamanho';
-        select.innerHTML = `
-          <option value="">Qualquer tamanho</option>
-          <option>Até 200 m²</option>
-          <option>200 a 400 m²</option>
-          <option>400 a 700 m²</option>
-          <option>Acima de 700 m²</option>`;
-      } else {
-        if (areaField) areaField.querySelector('label').textContent = '📐 Tamanho';
-        select.innerHTML = `
-          <option value="">Qualquer tamanho</option>
-          <option>Até 10 alqueires</option>
-          <option>10 a 50 alqueires</option>
-          <option>50 a 200 alqueires</option>
-          <option>Acima de 200 alqueires</option>`;
-      }
+      updateFilterOptions(tab.dataset.tipo);
     });
   });
 
-  // Search button → scroll to relevant section
+  // Search button → scroll to relevant section + simple filtering
   const buscaBtn = $('#buscaBtn');
   buscaBtn?.addEventListener('click', () => {
     const tipo = $('[data-tipo].active')?.dataset.tipo;
-    const target = tipo === 'casa' ? '#urbano' : '#rural';
-    const el = $(target);
+    const targetSection = tipo === 'casa' ? '#urbano' : '#rural';
+    const el = $(targetSection);
+
+    // Actual filtering logic
+    const allCards = $$('.property-trigger');
+    allCards.forEach(card => {
+        const cardType = card.dataset.tipo;
+        
+        if (tipo === cardType) {
+            card.style.display = 'flex';
+            card.classList.add('visible'); // Ensure they are visible if they were hidden by reveal animation
+        } else {
+            card.style.display = 'none';
+        }
+    });
+
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      // pulse the section title
       const h2 = el.querySelector('.section-title');
-      if (h2) { h2.style.transition = 'color .3s'; h2.style.color = 'var(--ouro)'; setTimeout(() => h2.style.color = '', 900); }
+      if (h2) { 
+        h2.style.transition = 'color .3s'; 
+        h2.style.color = 'var(--ouro)'; 
+        setTimeout(() => h2.style.color = '', 900); 
+      }
     }
   });
 
